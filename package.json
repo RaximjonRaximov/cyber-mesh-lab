@@ -1,0 +1,26 @@
+{
+  "name": "cyber-mesh-lab",
+  "version": "1.0.0",
+  "description": "Interactive Network Protocol Topology, Packet Flow Simulator & Cyber Defense Sandbox with Express API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "network-simulator",
+    "packet-flow",
+    "cyber-defense",
+    "firewall",
+    "tcp-ip",
+    "canvas",
+    "nodejs"
+  ],
+  "author": "Raximjon Raximov",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  }
+}

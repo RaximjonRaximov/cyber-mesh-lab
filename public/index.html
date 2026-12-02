@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBER MESH // Network Protocol & Packet Defense Sandbox</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <header id="top-bar">
+      <div class="brand">
+        <span class="pulse-node"></span>
+        <div class="titles">
+          <h1>CYBER MESH LAB</h1>
+          <span class="sub">NETWORK TOPOLOGY, PACKET FLOW SIMULATOR & FIREWALL DEFENSE NOC</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group">
+          <label for="select-topo">TOPOLOGY:</label>
+          <select id="select-topo">
+            <option value="enterprise_dmz" selected>Enterprise DMZ & Core</option>
+            <option value="microservices_mesh">Cloud Microservices</option>
+          </select>
+        </div>
+
+        <button id="btn-send-traffic" class="btn primary-btn">⚡ SEND HTTP REQUEST</button>
+        <button id="btn-toggle-attack" class="btn threat-btn">🚨 ATTACK: SYN FLOOD</button>
+        <button id="btn-toggle-firewall" class="btn defense-btn active">🛡️ FIREWALL: ACTIVE</button>
+        <button id="btn-rules-modal" class="btn secondary-btn">FIREWALL RULES</button>
+        <button id="btn-benchmark-modal" class="btn accent-btn">📊 TRAFFIC BENCHMARK</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="workspace">
+      <!-- Left Node & Protocol Inspector -->
+      <aside id="left-panel">
+        <div class="panel-section">
+          <h3>PACKET PROTOCOL LEGEND</h3>
+          <div class="legend-list">
+            <div class="legend-item"><span class="dot-legend cyan"></span> <span>HTTP / HTTPS Web Data</span></div>
+            <div class="legend-item"><span class="dot-legend green"></span> <span>TCP SYN / ACK Handshake</span></div>
+            <div class="legend-item"><span class="dot-legend yellow"></span> <span>DNS Lookup (UDP/53)</span></div>
+            <div class="legend-item"><span class="dot-legend red"></span> <span>Malicious DDoS Flood / Probe</span></div>
+            <div class="legend-item"><span class="dot-legend purple"></span> <span>Internal Database SQL Query</span></div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>INSPECTED NODE</h3>
+          <div id="node-inspector" class="inspector-card">
+            <div class="node-badge" id="insp-type">FIREWALL</div>
+            <h4 id="insp-label">NGFW Perimeter</h4>
+            <div class="insp-row"><span>IP Address:</span> <strong id="insp-ip">10.0.0.1</strong></div>
+            <div class="insp-row"><span>Status:</span> <span class="status-online" id="insp-status">ONLINE / INSPECTING</span></div>
+            <div class="insp-row"><span>Packets Processed:</span> <strong id="insp-pkts">0</strong></div>
+            <div class="insp-row"><span>Threats Blocked:</span> <strong class="glow-red" id="insp-blocked">0</strong></div>
+          </div>
+          <p class="section-hint">💡 Click any node on the topology grid to inspect its hardware interfaces and live socket metrics.</p>
+        </div>
+
+        <div class="panel-section terminal-section">
+          <h3>PACKET SNIFFER (WIRESHARK LOG)</h3>
+          <div id="packet-sniffer-log" class="sniffer-terminal">
+            <div class="sniff-line sys">[SYSTEM] Packet capture daemon initialized. Monitoring promiscuous mode...</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Network Stage -->
+      <section id="network-stage">
+        <canvas id="mesh-canvas"></canvas>
+        <div class="canvas-overlay-hud">
+          <div class="hud-pill">
+            <span>PACKETS IN FLIGHT:</span> <strong id="hud-in-flight" class="glow-cyan">0</strong>
+          </div>
+          <div class="hud-pill">
+            <span>THROUGHPUT:</span> <strong id="hud-bandwidth" class="glow-green">10.0 Gbps</strong>
+          </div>
+          <div class="hud-pill">
+            <span>NETWORK HEALTH:</span> <strong id="hud-health" class="glow-green">OPTIMAL</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Telemetry & Defense Deck -->
+      <aside id="right-panel">
+        <div class="panel-section">
+          <h3>NETWORK TELEMETRY</h3>
+          <div class="telemetry-grid">
+            <div class="stat-box">
+              <span class="stat-label">RTT LATENCY</span>
+              <span class="stat-val glow-cyan" id="stat-latency">28 ms</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">PACKET LOSS</span>
+              <span class="stat-val glow-green" id="stat-loss">0.2%</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">THREAT INTERCEPT</span>
+              <span class="stat-val glow-red" id="stat-intercepts">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>ACTIVE FIREWALL ACL RULES</h3>
+          <div id="active-rules-list" class="rules-mini-list">
+            <!-- Rules dynamically populated -->
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>ATTACK SCENARIOS</h3>
+          <div class="attack-selector-grid">
+            <button class="attack-option-btn active" data-attack="syn_flood">TCP SYN Flood</button>
+            <button class="attack-option-btn" data-attack="dns_spoofing">DNS Poisoning</button>
+            <button class="attack-option-btn" data-attack="sql_probe">Direct SQL Port Probe</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Firewall Rules Modal -->
+    <div id="modal-rules" class="modal-overlay">
+      <div class="modal-card wide-card">
+        <div class="modal-head">
+          <h2>FIREWALL ACCESS CONTROL LIST (ACL) MANAGER</h2>
+          <button id="btn-close-rules" class="btn-close">×</button>
+        </div>
+        <div class="table-container">
+          <table id="table-rules">
+            <thead>
+              <tr>
+                <th>RULE ID</th>
+                <th>ACTION</th>
+                <th>PROTOCOL</th>
+                <th>SOURCE IP</th>
+                <th>PORT</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody">
+              <!-- Populated via API -->
+            </tbody>
+          </table>
+        </div>
+        <div class="add-rule-form">
+          <h4>ADD STATEFUL RULE</h4>
+          <div class="rule-inputs">
+            <input type="text" id="new-rule-name" placeholder="Rule Description (e.g. Block Port 22)">
+            <select id="new-rule-action">
+              <option value="DROP">DROP</option>
+              <option value="ACCEPT">ACCEPT</option>
+              <option value="RATE_LIMIT">RATE_LIMIT</option>
+            </select>
+            <input type="text" id="new-rule-ip" placeholder="Source IP / CIDR">
+            <input type="text" id="new-rule-port" placeholder="Port (e.g. 5432)">
+            <button id="btn-add-rule" class="btn primary-btn">+ ADD RULE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Traffic Benchmark Modal -->
+    <div id="modal-benchmark" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>NETWORK LOAD & LATENCY BENCHMARK</h2>
+          <button id="btn-close-bench" class="btn-close">×</button>
+        </div>
+        <div class="benchmark-form">
+          <div class="form-row">
+            <label>Packet Injection Batch:</label>
+            <input type="number" id="bench-packets" value="500" step="50">
+          </div>
+          <div class="form-row">
+            <label>Average Payload Size (KB):</label>
+            <input type="number" id="bench-size" value="1.5" step="0.5">
+          </div>
+          <button id="btn-run-bench" class="btn primary-btn full-btn">RUN SIMULATION TEST</button>
+        </div>
+        <div id="bench-results" class="bench-res-card">
+          <div class="res-item"><span>Delivered Packets:</span> <strong class="glow-green" id="res-delivered">-</strong></div>
+          <div class="res-item"><span>Dropped / Filtered:</span> <strong class="glow-red" id="res-dropped">-</strong></div>
+          <div class="res-item"><span>Throughput:</span> <strong class="glow-cyan" id="res-throughput">-</strong></div>
+          <div class="res-item"><span>Estimated RTT:</span> <strong class="glow-yellow" id="res-rtt">-</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="network-sim.js"></script>
+</body>
+</html>
